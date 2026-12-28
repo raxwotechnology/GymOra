@@ -76,9 +76,20 @@ app.use("/api/owner", ownerRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/payhere", payhereRoutes);
 
-app.get("/", (_req, res) => {
-  res.json({ message: "Gymora API is running" });
-});
+const clientDistDir = path.join(__dirname, "..", "..", "client", "dist");
+if (fs.existsSync(clientDistDir)) {
+  app.use(express.static(clientDistDir));
+  app.get("*", (req, res, next) => {
+    if (req.path.startsWith("/api") || req.path.startsWith("/uploads")) {
+      return next();
+    }
+    return res.sendFile(path.join(clientDistDir, "index.html"));
+  });
+} else {
+  app.get("/", (_req, res) => {
+    res.json({ message: "Gymora API is running" });
+  });
+}
 
 // Global Error Handler
 app.use((err, _req, res, _next) => {
